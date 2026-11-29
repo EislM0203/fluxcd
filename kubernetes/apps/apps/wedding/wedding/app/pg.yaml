@@ -1,0 +1,90 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: wedding-pg
+  annotations:
+    # Needed once bootstrap is switched to recovery: the archive path is then not empty.
+    cnpg.io/skipEmptyWalArchiveCheck: "enabled"
+spec:
+  inheritedMetadata:
+    labels:
+      app.kubernetes.io/part-of: wedding
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.6-system-trixie
+  enableSuperuserAccess: true
+  primaryUpdateStrategy: unsupervised
+  externalClusters:
+    - name: &name wedding-pg
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: *name
+          serverName: *name
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: *name
+        serverName: *name
+  bootstrap:
+    # A new database. Once the first base backup exists, switch to recovery (as
+    # ghostfolio does), so a rebuild restores from s3://cnpg-backups/wedding;
+    # bootstrap only runs at creation, so the switch leaves the running cluster alone.
+    initdb:
+      database: wedding
+      owner: wedding
+    # recovery:
+    #   source: *name
+    #   database: wedding
+    #   owner: wedding
+  storage:
+    pvcTemplate:
+      accessModes:
+        - ReadWriteOnce
+      resources:
+        requests:
+          storage: 2Gi
+      storageClassName: openebs-lvm
+      volumeMode: Filesystem
+  monitoring:
+    enablePodMonitor: true
+  managed:
+    services:
+      disabledDefaultServices: ["ro", "r"]
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: wedding-pg
+spec:
+  retentionPolicy: 20d
+  configuration:
+    destinationPath: s3://cnpg-backups/wedding
+    endpointURL: http://10.0.0.154:9000
+    s3Credentials:
+      accessKeyId:
+        name: s3-wedding-pg-backup
+        key: AWS_ACCESS_KEY_ID
+      secretAccessKey:
+        name: s3-wedding-pg-backup
+        key: AWS_SECRET_ACCESS_KEY
+    data:
+      compression: bzip2
+    wal:
+      compression: bzip2
+      maxParallel: 8
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: wedding-pg-backup
+spec:
+  schedule: "0 30 */6 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: wedding-pg
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

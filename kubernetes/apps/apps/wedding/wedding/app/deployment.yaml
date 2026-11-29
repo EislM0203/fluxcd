@@ -1,0 +1,146 @@
+---
+# Guest site (:8000, public) and admin pane (:8001, LAN only) are two apps in one
+# process. The drawings come from the image, wedding.yaml from Vault
+# (externalsecret.yaml): this repo is public, and the file holds what the invite
+# code gates (places, programme).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: wedding
+  name: wedding
+spec:
+  replicas: 1
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: wedding
+  template:
+    metadata:
+      labels:
+        app: wedding
+        app.kubernetes.io/part-of: wedding
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # SHUTDOWN_GRACE_SECONDS (20) for open requests must end before the kill
+      terminationGracePeriodSeconds: 40
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000 # image user 'app'
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: wedding
+          # The CMD runs the Alembic migrations before starting.
+          image: harbor.cloud.traunseenet.com/library/wedding-site:0.1.1@sha256:e9b9f15352d6b18f12a0ebf54165468c8bfcf6263b7f39c7c038de05dc838f80
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: guest
+              containerPort: 8000
+              protocol: TCP
+            - name: admin
+              containerPort: 8001
+              protocol: TCP
+          env:
+            - name: TZ
+              value: Europe/Vienna
+            # Invite links, the link preview and the only origin each app accepts
+            # form posts from (CSRF check).
+            - name: GUEST_BASE_URL
+              value: https://wedding.cloud.traunseenet.com
+            - name: ADMIN_BASE_URL
+              value: https://wedding-admin.cloud.traunseenet.com
+            # Traefik pods; the per-IP limit on invite codes needs the real client address.
+            - name: FORWARDED_ALLOW_IPS
+              value: 10.42.0.0/16
+            - name: S3_ENDPOINT_URL
+              value: http://10.0.0.154:9000
+            - name: S3_BUCKET
+              value: wedding-photos
+            # Two pods overlap in a rolling update: 2 x (15 + 15 + 4) stays well
+            # under Postgres' max_connections of 100.
+            - name: DB_POOL_SIZE
+              value: "15"
+            - name: DB_MAX_OVERFLOW
+              value: "15"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: wedding-pg-app # created by CNPG (pg.yaml)
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: wedding-pg-app
+                  key: password
+            # The secret's own `uri` is postgresql://, which SQLAlchemy maps to psycopg2;
+            # the image ships psycopg 3.
+            - name: DATABASE_URL
+              value: postgresql+psycopg://$(DB_USER):$(DB_PASSWORD)@wedding-pg-rw:5432/wedding
+            # The mounted folder, never the file with subPath: a subPath mount never
+            # sees the kubelet's update. The assets stay in /srv/content (the image).
+            - name: WEDDING_CONTENT_FILE
+              value: /etc/wedding/wedding.yaml
+            # fontconfig (postcard PDF) caches under $XDG_CACHE_HOME; the root fs is read-only
+            - name: XDG_CACHE_HOME
+              value: /tmp/.cache
+          envFrom:
+            - secretRef:
+                name: wedding-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /livez
+              port: guest
+            periodSeconds: 5
+            failureThreshold: 60 # migrations on start
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: guest
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          # Answers within 2 s either way, also when every worker thread is busy.
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: guest
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 512Mi
+            limits:
+              cpu: "2"
+              # decodes of 50 MP photos; the app's own budget is 2 GiB per pod
+              memory: 2Gi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: content
+              mountPath: /etc/wedding
+              readOnly: true
+      volumes:
+        # Upload chunk buffers and video probes; a full /tmp answers 503 and the
+        # browser retries.
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
+        - name: content
+          secret:
+            secretName: wedding-content
+            defaultMode: 0440

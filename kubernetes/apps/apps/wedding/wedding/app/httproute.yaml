@@ -1,0 +1,51 @@
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: wedding
+  annotations:
+    # Required by ValidatingAdmissionPolicy httproute-public-edge: guests open
+    # their invite link from a messenger, without accounts. The app gates
+    # everything behind a per-household code (rate limited per IP, noindex);
+    # AppSec + CrowdSec in front.
+    edge.traunseenet.com/public-unauthenticated: "Wedding guest site: invite links for guests without accounts, gated by per-household codes in the app"
+spec:
+  parentRefs:
+    - name: traefik
+      namespace: networking
+      sectionName: websecure-cloud
+    # Public via the edge (VPS -> home VM -> traefik-public); DNS by external-dns-public.
+    - name: traefik-public
+      namespace: networking
+      sectionName: websecure-public
+  hostnames:
+    - wedding.cloud.traunseenet.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: wedding
+          port: 8000
+---
+# Admin pane: internal only (websecure-cloud, LAN/WG), its own password login.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: wedding-admin
+spec:
+  parentRefs:
+    - name: traefik
+      namespace: networking
+      sectionName: websecure-cloud
+  hostnames:
+    - wedding-admin.cloud.traunseenet.com
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: wedding
+          port: 8001

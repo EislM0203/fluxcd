@@ -39,7 +39,7 @@ spec:
       containers:
         - name: wedding
           # The CMD runs the Alembic migrations before starting.
-          image: harbor.cloud.traunseenet.com/library/wedding-site:0.1.1@sha256:e9b9f15352d6b18f12a0ebf54165468c8bfcf6263b7f39c7c038de05dc838f80
+          image: harbor.cloud.traunseenet.com/library/wedding-site:0.1.2@sha256:ca651ec2347ad89b2e64ce147ea7b710197b53717011379d15b46300bc7898c1
           imagePullPolicy: IfNotPresent
           ports:
             - name: guest

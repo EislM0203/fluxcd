@@ -5,10 +5,11 @@ metadata:
   name: wedding
   annotations:
     # Required by ValidatingAdmissionPolicy httproute-public-edge: guests open
-    # their invite link from a messenger, without accounts. The app gates
-    # everything behind a per-household code (rate limited per IP, noindex);
+    # their invite link from a messenger, without accounts. The app gates the
+    # invitation behind a per-household code (rate limited per IP, noindex);
+    # only /save-the-date (date and town) and /impressum are open by design.
     # AppSec + CrowdSec in front.
-    edge.traunseenet.com/public-unauthenticated: "Wedding guest site: invite links for guests without accounts, gated by per-household codes in the app"
+    edge.traunseenet.com/public-unauthenticated: "Wedding guest site: invite links for guests without accounts, gated by per-household codes in the app; save-the-date page public by design"
 spec:
   parentRefs:
     - name: traefik

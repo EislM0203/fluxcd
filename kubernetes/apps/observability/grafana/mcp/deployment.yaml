@@ -18,7 +18,7 @@ spec:
       containers:
         - name: grafana-mcp
           # note: docker tags have no "v" prefix (unlike the GitHub releases)
-          image: harbor.cloud.traunseenet.com/docker.io/grafana/mcp-grafana:2.3.0@sha256:c27248b5919d09d64ea273ca1b128b32902c6796f6e2dfcd11849d4f1363f9ed
+          image: harbor.cloud.traunseenet.com/docker.io/grafana/mcp-grafana:2.5.0@sha256:fcdba8b0cbab05b26699f4d22747d44616da3e5258fb4d8a47342d73fdd95ebd
           args:
             - -t
             - streamable-http

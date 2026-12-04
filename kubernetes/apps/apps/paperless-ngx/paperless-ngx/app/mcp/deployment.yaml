@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: paperless-mcp
-          image: harbor.cloud.traunseenet.com/ghcr.io/barryw/paperlessmcp:v0.7.0@sha256:13c44be091d64bd88762a33d423b750bc93a8c7f36adafe27a7f78f6afc6d06b
+          image: harbor.cloud.traunseenet.com/ghcr.io/barryw/paperlessmcp:v0.7.1@sha256:985b2cdda7b44734ea6f50b833f002a2a39d01bc21dcccb591a98f552349a0b3
           ports:
             - name: http
               containerPort: 5000

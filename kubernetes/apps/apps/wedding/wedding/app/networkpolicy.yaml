@@ -27,6 +27,47 @@ spec:
         - protocol: TCP
           port: 8001
 ---
+# Out of the app: only DNS, its Postgres and the photo bucket on the NAS. The app
+# parses untrusted uploads (ffmpeg, Pillow); if one ever gets code running, it
+# reaches nothing else on the LAN or the internet. Maps and fonts load in the
+# browser, never from the server.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: wedding-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: wedding
+  policyTypes: ["Egress"]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/cluster: wedding-pg
+      ports:
+        - protocol: TCP
+          port: 5432
+    # RustFS on the NAS, outside the cluster: an ipBlock is right here (no DNAT).
+    - to:
+        - ipBlock:
+            cidr: 10.0.0.154/32
+      ports:
+        - protocol: TCP
+          port: 9000
+---
 # CNPG cluster wedding-pg: the app on 5432, its own instances (replication, instance
 # manager), the CNPG operator (instance manager API :8000; without it the cluster looks
 # unhealthy and cannot be managed) and Prometheus (PodMonitor :9187, CNPG alerts).

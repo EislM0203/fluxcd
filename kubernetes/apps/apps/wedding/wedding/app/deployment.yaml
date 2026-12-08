@@ -25,6 +25,9 @@ spec:
         app: wedding
         app.kubernetes.io/part-of: wedding
     spec:
+      # Decodes untrusted images and videos: own Kata VM instead of the node kernel
+      # (nodes 1 and 3; the RuntimeClass schedules it there).
+      runtimeClassName: kata
       automountServiceAccountToken: false
       enableServiceLinks: false
       # SHUTDOWN_GRACE_SECONDS (20) for open requests must end before the kill
@@ -39,7 +42,7 @@ spec:
       containers:
         - name: wedding
           # The CMD runs the Alembic migrations before starting.
-          image: harbor.cloud.traunseenet.com/library/wedding-site:0.1.4@sha256:3576613dba8f575dff27cf5562cc805d2dd0655725f753d1a4e504698ac4569e
+          image: harbor.cloud.traunseenet.com/library/wedding-site:0.1.6@sha256:5d734fd5ebb17141232f600ea79f61dcb4e9b633fcef55180046083f4ced12c0
           imagePullPolicy: IfNotPresent
           ports:
             - name: guest
@@ -126,8 +129,9 @@ spec:
               memory: 512Mi
             limits:
               cpu: "2"
-              # decodes of 50 MP photos; the app's own budget is 2 GiB per pod
-              memory: 2Gi
+              # The Kata VM gets exactly this; its kernel and agent take ~0.5 GiB of it,
+              # and the app itself budgets 2 GiB (decodes of 50 MP photos).
+              memory: 2560Mi
           volumeMounts:
             - name: tmp
               mountPath: /tmp

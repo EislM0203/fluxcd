@@ -28,16 +28,16 @@ spec:
         barmanObjectName: *name
         serverName: *name
   bootstrap:
-    # A new database. Once the first base backup exists, switch to recovery (as
-    # ghostfolio does), so a rebuild restores from s3://cnpg-backups/wedding;
-    # bootstrap only runs at creation, so the switch leaves the running cluster alone.
-    initdb:
-      database: wedding
-      owner: wedding
-    # recovery:
-    #   source: *name
+    # Created with initdb on 2026-12-04; switched to recovery after the first base
+    # backup (20261204T183000), so a rebuild restores from s3://cnpg-backups/wedding.
+    # bootstrap only runs at creation, so the switch doesn't touch the running cluster.
+    # initdb:
     #   database: wedding
     #   owner: wedding
+    recovery:
+      source: *name
+      database: wedding
+      owner: wedding
   storage:
     pvcTemplate:
       accessModes:

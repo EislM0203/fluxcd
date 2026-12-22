@@ -32,7 +32,7 @@ spec:
         # no output at all. Copying the file into a writable emptyDir instead lets
         # the entrypoint chown it and drop its own docker.ini beside it.
         - name: seed-config
-          image: harbor.cloud.traunseenet.com/docker.io/library/couchdb:3.5@sha256:0ba6b4b8dd823232185fa2c7de04634b925be62f97c9b7cbece7dd9119470e17
+          image: harbor.cloud.traunseenet.com/docker.io/library/couchdb:3.5@sha256:5f8a06dd9abc87a90bebd86aee882d402314d68ebc3149b916f82677d63ade8e
           command:
             - sh
             - -c
@@ -46,7 +46,7 @@ spec:
               mountPath: /opt/couchdb/etc/local.d
       containers:
         - name: couchdb
-          image: harbor.cloud.traunseenet.com/docker.io/library/couchdb:3.5@sha256:0ba6b4b8dd823232185fa2c7de04634b925be62f97c9b7cbece7dd9119470e17
+          image: harbor.cloud.traunseenet.com/docker.io/library/couchdb:3.5@sha256:5f8a06dd9abc87a90bebd86aee882d402314d68ebc3149b916f82677d63ade8e
           imagePullPolicy: IfNotPresent
           envFrom:
             - secretRef:

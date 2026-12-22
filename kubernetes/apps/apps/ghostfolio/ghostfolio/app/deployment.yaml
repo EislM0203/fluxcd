@@ -27,7 +27,7 @@ spec:
       containers:
         - name: ghostfolio
           # The entrypoint runs the Prisma migrations and seed before starting.
-          image: harbor.cloud.traunseenet.com/docker.io/ghostfolio/ghostfolio:3.102.0@sha256:1a4b3fb13239eea2f4866fcfaf62e70958cdf621d2b8c2116430c79e59d3afa8
+          image: harbor.cloud.traunseenet.com/docker.io/ghostfolio/ghostfolio:3.108.0@sha256:00693f77fe5490b73242bf02db8ef12ef8afa13fafe9b72053f0445238afc46e
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

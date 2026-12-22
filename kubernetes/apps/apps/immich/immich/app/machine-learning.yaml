@@ -55,7 +55,7 @@ spec:
     spec:
       containers:
         - name: immich-machine-learning
-          image: harbor.cloud.traunseenet.com/ghcr.io/immich-app/immich-machine-learning:v3.3.5@sha256:5b28c9352c8374b8a1ed96fbdd8d6755fea6e43510ec43fdf6538aa02ea40f56
+          image: harbor.cloud.traunseenet.com/ghcr.io/immich-app/immich-machine-learning:v3.4.3@sha256:a8a8c972335745250e80b45d4bbaa5f011c3d66f17729f4ecb0ce9147d07525d
           imagePullPolicy: IfNotPresent
           env:
             - name: DB_HOSTNAME

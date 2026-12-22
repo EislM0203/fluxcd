@@ -73,7 +73,9 @@ spec:
         - alert: CrowdSecCapiPullStale
           # LAPI pulls the community blocklist from CAPI every 2h; a stale pull means the
           # ~15k community bans expire one by one and are not replaced.
-          expr: time() - max(cs_capi_last_pull_timestamp{namespace="crowdsec"}) > 6 * 3600
+          # The metric is 0 after a LAPI restart until the next pull, hence the "> 0";
+          # CrowdSecCapiNeverPulled covers a LAPI that stays at 0.
+          expr: time() - (max(cs_capi_last_pull_timestamp{namespace="crowdsec"}) > 0) > 6 * 3600
           for: 30m
           labels:
             severity: warning
@@ -82,6 +84,16 @@ spec:
             description: >-
               Check the LAPI logs for CAPI errors (login, network policy to api.crowdsec.net)
               and `cscli capi status` in the LAPI pod.
+        - alert: CrowdSecCapiNeverPulled
+          # A restarted LAPI skips its first pull if the last one is recent, so the
+          # metric can stay 0 for one 2h interval.
+          expr: max(cs_capi_last_pull_timestamp{namespace="crowdsec"}) == 0
+          for: 3h
+          labels:
+            severity: warning
+          annotations:
+            summary: CrowdSec has not pulled the community blocklist since its last restart
+            description: Check the LAPI logs for CAPI errors (login, network policy to api.crowdsec.net) and `cscli capi status` in the LAPI pod.
         - alert: CrowdSecCommunityBlocklistEmpty
           # Normally about 15k CAPI decisions. A fresh LAPI (rebuild, lost PVC) fills it on
           # its first pull within minutes, hence the long `for`.

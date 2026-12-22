@@ -10,8 +10,8 @@ spec:
     mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
     operation: copy
   ref:
-    tag: 4.3.1
-    digest: sha256:8eab352a59b42dc7b3aebe87d4114b936a8576967d4800047ce708fcebb61d2e
+    tag: 4.5.0
+    digest: sha256:04c137762a6f376d8d795718d6e1aac4fa130aac90b79ad44651a93cb5de6627
   url: oci://ghcr.io/kata-containers/kata-deploy-charts/kata-deploy
 ---
 # Kata Containers: pods with runtimeClassName "kata" run in their own lightweight

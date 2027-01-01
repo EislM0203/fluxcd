@@ -41,7 +41,7 @@ spec:
         - ReadWriteOnce
       resources:
         requests:
-          storage: 5Gi
+          storage: 6Gi
       storageClassName: openebs-lvm
       volumeMode: Filesystem
   monitoring:

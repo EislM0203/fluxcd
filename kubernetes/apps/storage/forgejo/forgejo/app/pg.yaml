@@ -38,6 +38,7 @@ spec:
           barmanObjectName: *name
           serverName: *name
   storage:
+    size: 6Gi
     pvcTemplate:
       accessModes:
         - ReadWriteOnce

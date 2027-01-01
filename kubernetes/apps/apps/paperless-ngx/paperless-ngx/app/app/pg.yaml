@@ -36,6 +36,7 @@ spec:
       database: paperless
       owner: app
   storage:
+    size: 6Gi
     pvcTemplate:
       accessModes:
         - ReadWriteOnce

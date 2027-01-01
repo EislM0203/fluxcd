@@ -36,6 +36,7 @@ spec:
       database: clirelay
       owner: clirelay
   storage:
+    size: 6Gi
     pvcTemplate:
       accessModes:
         - ReadWriteOnce

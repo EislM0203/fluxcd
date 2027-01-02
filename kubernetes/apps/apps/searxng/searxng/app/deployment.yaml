@@ -82,7 +82,7 @@ spec:
     spec:
       containers:
         - name: searxng-mcp
-          image: harbor.cloud.traunseenet.com/docker.io/isokoliuk/mcp-searxng:2.14.0@sha256:46d135a88fde394d39beb562b944435551d4fa288b41ab164c57ce22e5cbe4ce
+          image: harbor.cloud.traunseenet.com/docker.io/isokoliuk/mcp-searxng:2.16.0@sha256:7d7f87aee513f5a9fdd8018a5fc2e3286383a23fd613159459db1cacea940f04
           ports:
             - name: http
               containerPort: 3000
